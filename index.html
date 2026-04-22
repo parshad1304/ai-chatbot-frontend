@@ -1,168 +1,245 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>AI Assistant</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8" />
+<title>AI Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <style>
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #020617, #000);
-      color: #e5e7eb;
-      font-family: system-ui, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-    }
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #020617, #0f172a);
+  font-family: system-ui;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
 
-    .chat-container {
-      width: 100%;
-      max-width: 900px;
-      height: 90vh;
-      background: #020617;
-      border-radius: 18px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 25px 80px rgba(0,0,0,0.8);
-    }
+.chat-container {
+  width: 100%;
+  max-width: 900px;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: #020617;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
 
-    .header {
-      padding: 18px;
-      font-size: 18px;
-      font-weight: 600;
-      border-bottom: 1px solid #1e293b;
-    }
+.header {
+  padding: 18px;
+  font-weight: 600;
+  border-bottom: 1px solid #1e293b;
+}
 
-    .messages {
-      flex: 1;
-      padding: 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+.messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
-    .message {
-      max-width: 75%;
-      padding: 14px 18px;
-      border-radius: 16px;
-      line-height: 1.5;
-      animation: fade 0.2s ease;
-    }
+.message {
+  padding: 14px 18px;
+  border-radius: 16px;
+  max-width: 75%;
+  line-height: 1.6;
+  animation: fade 0.2s ease;
+}
 
-    .user {
-      align-self: flex-end;
-      background: #2563eb;
-      color: white;
-    }
+.user {
+  background: #2563eb;
+  align-self: flex-end;
+}
 
-    .ai {
-      align-self: flex-start;
-      background: #1e293b;
-    }
+.ai {
+  background: #1e293b;
+  align-self: flex-start;
+}
 
-    .input-area {
-      display: flex;
-      padding: 16px;
-      gap: 12px;
-      border-top: 1px solid #1e293b;
-    }
+.typing {
+  display: flex;
+  gap: 5px;
+}
 
-    input {
-      flex: 1;
-      padding: 14px;
-      border-radius: 12px;
-      border: none;
-      background: #020617;
-      color: #e5e7eb;
-      font-size: 15px;
-      outline: none;
-    }
+.typing span {
+  width: 6px;
+  height: 6px;
+  background: #94a3b8;
+  border-radius: 50%;
+  animation: blink 1s infinite;
+}
 
-    button {
-      padding: 0 22px;
-      border-radius: 12px;
-      border: none;
-      background: #2563eb;
-      color: white;
-      font-size: 15px;
-      cursor: pointer;
-    }
+.typing span:nth-child(2){animation-delay:0.2s;}
+.typing span:nth-child(3){animation-delay:0.4s;}
 
-    @keyframes fade {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+@keyframes blink {
+  0%,100% {opacity:0.2;}
+  50% {opacity:1;}
+}
+
+@keyframes fade {
+  from {opacity:0; transform: translateY(5px);}
+  to {opacity:1;}
+}
+
+.input-area {
+  display: flex;
+  padding: 15px;
+  gap: 10px;
+  border-top: 1px solid #1e293b;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #020617;
+  color: white;
+}
+
+button {
+  padding: 0 18px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.suggestions {
+  padding: 10px 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.suggestions button {
+  background: #1e293b;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+</style>
 </head>
 
 <body>
-  <div class="chat-container">
-    <div class="header">AI Assistant</div>
-    <div class="messages" id="messages"></div>
 
-    <div class="input-area">
-      <input id="input" placeholder="Ask something..." />
-      <button onclick="sendMessage()">Send</button>
-    </div>
+<div class="chat-container">
+  <div class="header">🤖 AI Assistant</div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="suggestions">
+    <button onclick="quickMsg('Explain AI')">AI</button>
+    <button onclick="quickMsg('Explain Blockchain')">Blockchain</button>
+    <button onclick="quickMsg('Explain Machine Learning')">ML</button>
   </div>
 
+  <div class="input-area">
+    <input id="input" placeholder="Ask something..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
 <script>
-  const messages = document.getElementById("messages");
-  const input = document.getElementById("input");
+const messages = document.getElementById("messages");
+const input = document.getElementById("input");
 
-  const WS_URL = "wss://ai-chatbot-backend-ikh3.onrender.com/ws/recruiter-demo";
-  let socket;
-  let isConnected = false;
+const WS_URL = "wss://ai-chatbot-backend-ikh3.onrender.com/ws/recruiter-demo";
+let socket;
+let isConnected = false;
 
-  function connectSocket() {
-    socket = new WebSocket(WS_URL);
+function connectSocket() {
+  socket = new WebSocket(WS_URL);
 
-    socket.onopen = () => {
-      isConnected = true;
-      console.log("WebSocket connected");
-    };
+  socket.onopen = () => {
+    isConnected = true;
+    addMessage("👋 Hello! Ask me anything.", "ai");
+  };
 
-    socket.onmessage = (event) => {
-      addMessage(event.data, "ai");
-    };
+  socket.onmessage = (event) => {
+    removeTyping();
+    typeEffect(event.data);
+  };
 
-    socket.onclose = () => {
-      isConnected = false;
-      console.log("WebSocket disconnected, retrying...");
-      setTimeout(connectSocket, 2000);
-    };
-  }
+  socket.onclose = () => {
+    isConnected = false;
+    setTimeout(connectSocket, 2000);
+  };
+}
 
-  connectSocket();
+connectSocket();
 
-  function addMessage(text, sender) {
-    const div = document.createElement("div");
-    div.className = `message ${sender}`;
-    div.textContent = text;
-    messages.appendChild(div);
+function addMessage(text, sender) {
+  const div = document.createElement("div");
+  div.className = `message ${sender}`;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement("div");
+  div.className = "message ai typing";
+  div.id = "typing";
+
+  div.innerHTML = "<span></span><span></span><span></span>";
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeTyping() {
+  const typing = document.getElementById("typing");
+  if (typing) typing.remove();
+}
+
+function typeEffect(text) {
+  let i = 0;
+  const div = document.createElement("div");
+  div.className = "message ai";
+  messages.appendChild(div);
+
+  const interval = setInterval(() => {
+    div.textContent += text[i];
+    i++;
     messages.scrollTop = messages.scrollHeight;
+
+    if (i >= text.length) clearInterval(interval);
+  }, 15);
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!isConnected) {
+    addMessage("⏳ Connecting...", "ai");
+    return;
   }
 
-  function sendMessage() {
-    const text = input.value.trim();
-    if (!text) return;
+  input.value = "";
+  addMessage(text, "user");
 
-    if (!isConnected) {
-      addMessage("⏳ Connecting to server, please try again...", "ai");
-      return;
-    }
+  showTyping();
+  socket.send(text);
+}
 
-    input.value = "";
-    addMessage(text, "user");
-    socket.send(text);
-  }
+function quickMsg(text) {
+  input.value = text;
+  sendMessage();
+}
 
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") sendMessage();
-  });
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendMessage();
+});
 </script>
+
 </body>
 </html>
